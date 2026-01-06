@@ -25,7 +25,8 @@ import {
   Calendar,
   Clock,
   Eye,
-  EyeOff
+  EyeOff,
+  ChevronUp
 } from 'lucide-react';
 import { Product, AIAnalysisResult } from './types';
 import { storageService, RestoreInfo } from './services/storage';
@@ -54,7 +55,7 @@ const App: React.FC = () => {
   const [isNotesModalOpen, setIsNotesModalOpen] = useState(false);
   const [userAnalysisNotes, setUserAnalysisNotes] = useState('');
   const [restoreInfo, setRestoreInfo] = useState<RestoreInfo | null>(null);
-  const [isStatusVisible, setIsStatusVisible] = useState(true);
+  const [showStatusCard, setShowStatusCard] = useState(false);
   
   // حالات التأكيد المخصصة (Modals State)
   const [pendingImport, setPendingImport] = useState<{ products: Product[], backupDate: number } | null>(null);
@@ -244,7 +245,6 @@ const App: React.FC = () => {
       
       storageService.saveRestoreInfo(info);
       setRestoreInfo(info);
-      setIsStatusVisible(true);
       
       setAnalysis(null);
       setEditingProduct(null);
@@ -278,68 +278,48 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F8FAFC] overflow-hidden font-cairo text-right" dir="rtl">
       
-      {/* شريط حالة البيانات العائم والقابل للإخفاء */}
+      {/* زر "بيانات النسخة" العائم - تم نقله لليسار (bottom-left) لتجنب فورم الإضافة */}
       {restoreInfo && (
-        <>
-          {/* زر التبديل (عندما يكون الشريط مخفياً أو ظاهراً) */}
-          <button 
-            onClick={() => setIsStatusVisible(!isStatusVisible)}
-            className={`fixed bottom-6 right-6 z-[460] p-4 rounded-2xl shadow-2xl transition-all duration-500 flex items-center gap-2 font-black text-xs border border-white/20 active:scale-90 ${isStatusVisible ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-indigo-600 text-white animate-pulse'}`}
-            title={isStatusVisible ? "إخفاء شريط البيانات" : "إظهار شريط البيانات"}
-          >
-            {isStatusVisible ? <EyeOff size={18} /> : <Eye size={18} />}
-            {!isStatusVisible && <span>بيانات النسخة</span>}
-          </button>
-
-          {/* شريط الحالة الفعلي */}
-          <div className={`fixed bottom-6 right-20 left-6 md:right-auto md:left-10 z-[450] transition-all duration-700 transform ${isStatusVisible ? 'translate-y-0 opacity-100' : 'translate-y-32 opacity-0 pointer-events-none'}`}>
-            <div className="bg-slate-900/90 backdrop-blur-xl text-white px-6 py-4 rounded-[2rem] shadow-2xl border border-slate-700/50 flex flex-col md:flex-row items-center gap-4 md:gap-8 overflow-hidden relative group pr-10">
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-transparent opacity-50"></div>
-              
-              <div className="flex items-center gap-3 relative z-10">
-                <div className="w-10 h-10 bg-indigo-500 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                  <History size={18} />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-black text-indigo-300 uppercase tracking-tighter">وقت الاسترداد</span>
-                  <span className="text-xs font-black">{formatDate(restoreInfo.restoredAt)}</span>
+        <div className="fixed bottom-6 left-6 z-[450] flex flex-col items-start gap-3 group">
+          {/* بطاقة المعلومات المنبثقة - تفتح من الأسفل لليسار */}
+          <div className={`bg-slate-900/95 backdrop-blur-xl p-5 rounded-[2rem] shadow-2xl border border-slate-700/50 w-72 transition-all duration-500 transform origin-bottom-left ${showStatusCard ? 'scale-100 opacity-100 translate-y-0' : 'scale-75 opacity-0 translate-y-10 pointer-events-none'}`}>
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-indigo-500 rounded-xl flex items-center justify-center text-white"><History size={14} /></div>
+                <div>
+                  <p className="text-[9px] font-black text-indigo-300 uppercase leading-none mb-1 text-right">وقت الاسترداد</p>
+                  <p className="text-[11px] font-bold text-white text-right">{formatDate(restoreInfo.restoredAt)}</p>
                 </div>
               </div>
-
-              <div className="hidden md:block w-px h-8 bg-slate-700/50 relative z-10"></div>
-
-              <div className="flex items-center gap-3 relative z-10">
-                <div className="w-10 h-10 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                  <Calendar size={18} />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-black text-emerald-300 uppercase tracking-tighter">تاريخ النسخة</span>
-                  <span className="text-xs font-black">{formatDate(restoreInfo.backupDate)}</span>
+              <div className="h-px bg-slate-700/50"></div>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-emerald-500 rounded-xl flex items-center justify-center text-white"><Calendar size={14} /></div>
+                <div>
+                  <p className="text-[9px] font-black text-emerald-300 uppercase leading-none mb-1 text-right">تاريخ النسخة</p>
+                  <p className="text-[11px] font-bold text-white text-right">{formatDate(restoreInfo.backupDate)}</p>
                 </div>
               </div>
-
-              <div className="hidden md:block w-px h-8 bg-slate-700/50 relative z-10"></div>
-
-              <div className="flex items-center gap-3 relative z-10">
-                <div className="w-10 h-10 bg-amber-500 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20">
-                  <Database size={18} />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-black text-amber-300 uppercase tracking-tighter">حمولة البيانات</span>
-                  <span className="text-xs font-black">{restoreInfo.itemCount} صنف مسترد</span>
+              <div className="h-px bg-slate-700/50"></div>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-amber-500 rounded-xl flex items-center justify-center text-white"><Database size={14} /></div>
+                <div>
+                  <p className="text-[9px] font-black text-amber-300 uppercase leading-none mb-1 text-right">الأصناف</p>
+                  <p className="text-[11px] font-bold text-white text-right">{restoreInfo.itemCount} صنف مسترد</p>
                 </div>
               </div>
-
-              {/* زر إغلاق داخلي إضافي */}
-              <button 
-                onClick={() => setIsStatusVisible(false)}
-                className="absolute left-4 top-1/2 -translate-y-1/2 p-2 hover:bg-white/10 rounded-full transition-colors z-20 text-slate-500 md:hidden"
-              >
-                <X size={16} />
-              </button>
             </div>
           </div>
-        </>
+
+          {/* الزر الرئيسي العائم */}
+          <button 
+            onClick={() => setShowStatusCard(!showStatusCard)}
+            className={`flex items-center gap-3 px-6 py-4 rounded-[2rem] shadow-2xl transition-all duration-300 border border-white/10 active:scale-90 ${showStatusCard ? 'bg-slate-800 text-slate-300' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200'}`}
+          >
+            {showStatusCard ? <X size={18} /> : <History size={18} />}
+            <span className="text-xs font-black">بيانات النسخة</span>
+            {!showStatusCard && <ChevronUp size={14} className="animate-bounce" />}
+          </button>
+        </div>
       )}
 
       {/* Toast Notification */}

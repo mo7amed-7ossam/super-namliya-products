@@ -2,11 +2,20 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { Product } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-
 export const aiService = {
   analyzeProducts: async (products: Product[], userNotes?: string) => {
     if (products.length === 0) return null;
+
+    // الحصول على المفتاح من البيئة
+    const apiKey = process.env.API_KEY;
+    
+    if (!apiKey) {
+      console.error("API_KEY is missing. Please set it in your environment variables.");
+      return null;
+    }
+
+    // إنشاء المثيل فقط عند الحاجة (داخل الدالة)
+    const ai = new GoogleGenAI({ apiKey });
 
     // تجهيز البيانات بصيغة السوق المصري المركزة على الربح المالي
     const productsSummary = products.map(p => ({
